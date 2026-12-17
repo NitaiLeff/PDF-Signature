@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>חתימה על מסמך</title>
+<title>חתימה ומילוי מסמך</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -15,8 +15,8 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:800;margin:0 0 
 .sub{color:var(--mute);margin:0}
 .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-aside{position:sticky;top:12px;display:grid;gap:16px}
-@media(max-width:820px){aside{position:static}}
+aside{position:sticky;top:12px;display:grid;gap:16px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:2px}
+@media(max-width:820px){aside{position:static;max-height:none;overflow:visible}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
 .card h2{font-size:17px;margin:0 0 10px;font-weight:800}
 label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
@@ -34,26 +34,44 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .signers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .signers li{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .signers span{color:var(--mute);font-size:13px;text-align:end}
-#doc{display:grid;gap:26px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tools button{padding:0 10px;display:flex;gap:8px;align-items:center;justify-content:flex-start;font-weight:600}
+.tools button i{font-style:normal;width:22px;text-align:center;font-size:18px;line-height:1}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.sw{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}
+#doc{display:grid;gap:30px}
 .page{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);direction:ltr}
 .page canvas{display:block;width:100%;height:auto}
-.layer{position:absolute;inset:0}
-.placing .layer{cursor:copy}
-.sig{position:absolute;user-select:none;outline:2px dashed var(--acc);cursor:grab;touch-action:none}
-.sig img{width:100%;display:block;pointer-events:none}
-.sig .x{position:absolute;top:-14px;right:-14px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:var(--acc);border:0;color:#fff;font-size:16px;line-height:28px}
+.layer{position:absolute;inset:0;container-type:inline-size}
+#doc:not([data-tool=""]) .layer{cursor:crosshair}
+#doc[data-tool=hl] .layer,#doc[data-tool=wo] .layer{touch-action:none}
+.it{position:absolute;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none}
+.it:hover{outline:1px dashed rgba(200,55,30,.6)}
+.it.sel{outline:2px dashed var(--acc);outline-offset:2px}
+.it img,.it svg{display:block;width:100%;pointer-events:none}
+.k-check svg,.k-x svg{aspect-ratio:1;height:auto;overflow:visible}
+.k-hl{background:rgba(255,224,0,.45);mix-blend-mode:multiply}
+.k-wo{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.tx{white-space:pre;line-height:1.25;font-family:Heebo,Arial,sans-serif;font-weight:400;min-width:.6em;min-height:1.25em;outline:none;cursor:text;user-select:text;-webkit-user-select:text}
+.it .del,.it .rz,.it .grip{display:none;position:absolute;z-index:2}
+.it.sel .del,.it.sel .rz,.it.sel .grip{display:block}
+.it .del{top:-15px;right:-15px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:var(--acc);border:0;color:#fff;font:600 16px/24px Arial,sans-serif;text-align:center}
+.it .rz{right:-8px;bottom:-8px;width:14px;height:14px;background:#fff;border:2px solid var(--acc);border-radius:2px;cursor:nwse-resize}
+.it .grip{left:-26px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:3px;background:var(--acc);color:#fff;font:14px/22px Arial,sans-serif;text-align:center;cursor:move}
 .pnum{position:absolute;bottom:-22px;left:0;font-size:12px;color:var(--mute)}
 .drop{background:var(--panel);border:2px dashed var(--line);border-radius:6px;padding:56px 24px;text-align:center;cursor:pointer}
 .drop.over{border-color:var(--acc);background:var(--acc2)}
 .drop b{display:block;font-size:22px;margin-bottom:6px}
-input[type=range]{width:100%;accent-color:var(--acc)}
 footer{color:var(--mute);font-size:13px;margin-top:28px}
+kbd{font:12px Arial,sans-serif;border:1px solid var(--line);border-radius:3px;padding:0 4px}
 </style>
 </head>
 <body>
 <div class="band">
-  <h1 id="ttl">חתימה על מסמך</h1>
-  <p class="sub">טוענים PDF, מציירים חתימה, ממקמים אותה על הדף ומורידים את הקובץ החתום. הקובץ לא נשלח לשום מקום, הכל קורה בדפדפן שלך.</p>
+  <h1 id="ttl">חתימה ומילוי מסמך</h1>
+  <p class="sub">טוענים PDF, ממלאים טקסט, תאריכים וסימוני ✓ / ✗, חותמים ומורידים את הקובץ. הקובץ לא נשלח לשום מקום, הכל קורה בדפדפן שלך.</p>
   <div class="grid">
     <aside>
       <section class="card">
@@ -66,6 +84,29 @@ footer{color:var(--mute);font-size:13px;margin-top:28px}
         <h2 id="logH">חתמו קודם</h2>
         <ul class="signers" id="log"></ul>
       </section>
+      <section class="card" id="toolCard" hidden>
+        <h2>מילוי</h2>
+        <div class="tools" role="toolbar" aria-label="כלים">
+          <button data-t="text" aria-pressed="false"><i>T</i>טקסט</button>
+          <button data-t="sig" aria-pressed="false"><i>✍</i>חתימה</button>
+          <button data-t="name" aria-pressed="false"><i>👤</i>שם</button>
+          <button data-t="date" aria-pressed="false"><i>📅</i>תאריך</button>
+          <button data-t="check" aria-pressed="false"><i>✓</i>וי</button>
+          <button data-t="x" aria-pressed="false"><i>✗</i>איקס</button>
+          <button data-t="hl" aria-pressed="false"><i>▬</i>הדגשה</button>
+          <button data-t="wo" aria-pressed="false"><i>▢</i>כיסוי בלבן</button>
+        </div>
+        <div class="row"><span class="small">צבע טקסט וסימון:</span>
+          <button class="sw" data-c="#111111" aria-label="שחור" style="background:#111" aria-pressed="true"></button>
+          <button class="sw" data-c="#14286e" aria-label="כחול" style="background:#14286e" aria-pressed="false"></button>
+        </div>
+        <div class="hint" id="hint" hidden></div>
+        <div id="selBox" hidden>
+          <div class="row"><button id="allPages">העתקה לכל העמודים</button><button id="del">מחיקה</button></div>
+          <p class="note">גוררים כדי להזיז, הריבוע בפינה משנה גודל.</p>
+        </div>
+        <div class="row"><button id="undo" disabled>ביטול פעולה</button></div>
+      </section>
       <section class="card" id="signCard" hidden>
         <h2>החתימה שלי</h2>
         <label for="nm">שם מלא</label>
@@ -74,25 +115,19 @@ footer{color:var(--mute);font-size:13px;margin-top:28px}
         <canvas id="pad"></canvas>
         <label class="check"><input type="checkbox" id="cap" checked> להוסיף שם ותאריך מתחת לחתימה</label>
         <div class="row"><button id="clr">ניקוי</button><button class="pri" id="use">אישור החתימה</button></div>
-        <div class="hint" id="placeHint" hidden>לחץ על המקום בדף שבו החתימה צריכה להופיע. אפשר לגרור אותה אחר כך.</div>
-        <div id="sizeBox" hidden>
-          <label for="size">גודל החתימה</label>
-          <input type="range" id="size" min="10" max="50" value="24">
-          <div class="row"><button id="more">הוספת מופע נוסף</button></div>
-        </div>
-        <div id="status" aria-live="polite"></div>
       </section>
       <section class="card" id="dlCard" hidden>
         <h2>סיום</h2>
-        <button class="pri" id="dl" disabled>הורדת PDF חתום</button>
+        <button class="pri" id="dl" disabled>הורדת ה-PDF</button>
+        <div id="status" aria-live="polite"></div>
         <p class="note">את הקובץ שהורד שולחים חזרה. אם צריך כמה חותמים על אותו קובץ, החותם הבא טוען את הגרסה החתומה וממשיך ממנה.</p>
       </section>
     </aside>
-    <main id="doc">
+    <main id="doc" data-tool="">
       <div class="drop" id="drop"><b>גרור לכאן קובץ PDF</b><span>או לחץ כדי לבחור קובץ</span></div>
     </main>
   </div>
-  <footer>זו חתימה ידנית שמוטמעת כתמונה בקובץ, לא חתימה דיגיטלית מאומתת.</footer>
+  <footer>זו חתימה ידנית שמוטמעת כתמונה בקובץ, לא חתימה דיגיטלית מאומתת. קיצורים: <kbd>Esc</kbd> יציאה מכלי, <kbd>Delete</kbd> מחיקת הפריט הנבחר, <kbd>Ctrl+Z</kbd> ביטול.</footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -101,11 +136,20 @@ footer{color:var(--mute);font-size:13px;margin-top:28px}
 {
 const $=id=>document.getElementById(id);
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-const S={mine:null,placing:false,pdf:null,bytes:null,name:'document.pdf'};
-const today=()=>{const d=new Date();return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
+/* items: {id,p(page 1-based),t:'sig'|'text'|'check'|'x'|'hl'|'wo',x,y (fractions of the shown page),w,h,fs (font size as fraction of page width),text,a (text anchor l|r|c),c (color)} */
+const S={pdf:null,bytes:null,name:'document.pdf',log:[],sig:null,items:[],tool:null,sel:null,color:'#111111',dirty:false};
+const DEF={sig:.24,mark:.022,fs:.019},STICKY=new Set(['check','x','hl','wo']);
+const MARK={check:[[4,12.5,9.5,18],[9.5,18,20,6.5]],x:[[5,5,19,19],[19,5,5,19]]};
+let undoStack=[],uid=0;
+const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
+const today=()=>{const d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()};
 const say=(t,err)=>{$('status').textContent=t;$('status').style.color=err?'var(--acc)':''};
+const isRtl=t=>{const m=String(t).match(/[A-Za-zÀ-ɏ֐-ࣿ]/);return m?/[֐-ࣿ]/.test(m[0]):null};
+const selItem=()=>S.items.find(i=>i.id===S.sel);
+function snap(){undoStack.push(JSON.stringify(S.items));if(undoStack.length>200)undoStack.shift();S.dirty=true}
 try{const n=localStorage.getItem('sig-name');if(n)$('nm').value=n}catch(e){}
 $('nm').addEventListener('change',()=>{try{localStorage.setItem('sig-name',$('nm').value.trim())}catch(e){}});
+addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
 
 /* ---------- signature pad: smoothed ink, width follows speed or pen pressure ---------- */
 const pad=$('pad'),pc=pad.getContext('2d'),INK='#14286e',WMAX=3.2,WMIN=1.1;let strokes=[],cur=null,lastT=0,raf=0;
@@ -148,13 +192,44 @@ function buildImage(){
 }
 $('use').onclick=()=>{
   const r=buildImage();if(!r){say('צריך לצייר חתימה קודם',1);return}
-  const places=S.mine?.places||[];
-  S.mine={img:r.img,ar:r.ar,places};
-  if(places.length){render();say('החתימה עודכנה בכל המקומות')}else{S.placing=true;say('')}
+  S.sig={img:r.img,ar:r.ar};
+  if(S.items.some(i=>i.t==='sig')){render();say('החתימה עודכנה בכל המקומות')}else{S.tool='sig';say('')}
   syncUI();
 };
-$('more').onclick=()=>{S.placing=true;syncUI()};
-$('size').oninput=()=>{if(!S.mine)return;const w=$('size').value/100;S.mine.places.forEach(p=>p.w=w);render()};
+
+/* ---------- tools ---------- */
+const HINT={sig:'לחץ על המקום בדף שבו החתימה צריכה להופיע.',text:'לחץ על המקום בדף והקלד. Enter לשורה חדשה.',name:'לחץ על המקום בדף שבו השם צריך להופיע.',date:'לחץ על המקום בדף שבו התאריך צריך להופיע.',
+  check:'לחץ על כל משבצת שצריך לסמן. לסיום: Esc או לחיצה נוספת על הכלי.',x:'לחץ על כל משבצת שצריך לסמן. לסיום: Esc או לחיצה נוספת על הכלי.',
+  hl:'גרור על הדף כדי לסמן אזור להדגשה.',wo:'גרור על הדף כדי לכסות אזור בלבן (למשל כדי לתקן טקסט קיים).'};
+document.querySelectorAll('.tools button').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+function setTool(t){
+  if(S.tool===t)t=null;
+  if(t==='sig'&&!S.sig){S.tool=null;syncUI();$('signCard').scrollIntoView({behavior:'smooth',block:'center'});say('קודם מציירים חתימה ולוחצים "אישור החתימה"',1);return}
+  if(t==='name'&&!$('nm').value.trim()){$('signCard').scrollIntoView({behavior:'smooth',block:'center'});$('nm').focus();say('קודם ממלאים שם מלא',1);return}
+  say('');S.tool=t;syncUI();
+  if(t&&matchMedia('(max-width:820px)').matches)$('doc').scrollIntoView({behavior:'smooth'});
+}
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{
+  S.color=b.dataset.c;const it=selItem();
+  if(it&&it.c&&it.c!==S.color){snap();it.c=S.color;render()}
+  syncUI();
+});
+$('undo').onclick=undo;
+function undo(){if(!undoStack.length)return;S.items=JSON.parse(undoStack.pop());if(!selItem())S.sel=null;render();syncUI()}
+$('del').onclick=()=>{const it=selItem();if(it)removeItem(it)};
+$('allPages').onclick=()=>{
+  const it=selItem();if(!it||!S.pdf)return;snap();let n=0;
+  for(let p=1;p<=S.pdf.numPages;p++){if(p===it.p)continue;S.items.push({...it,id:++uid,p});n++}
+  render();syncUI();say(n>1?'הועתק ל-'+n+' עמודים נוספים':n?'הועתק לעמוד הנוסף':'יש רק עמוד אחד');
+};
+function removeItem(it){snap();S.items=S.items.filter(x=>x!==it);if(S.sel===it.id)S.sel=null;render();syncUI()}
+document.addEventListener('keydown',e=>{
+  const t=e.target,typing=t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+  if(typing)return;
+  if(e.key==='Escape'){S.tool=null;S.sel=null;render();syncUI()}
+  else if((e.key==='Delete'||e.key==='Backspace')&&selItem()){e.preventDefault();removeItem(selItem())}
+  else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+});
 
 /* ---------- loading the PDF ---------- */
 $('pick').onclick=()=>$('file').click();
@@ -165,16 +240,17 @@ document.addEventListener('dragleave',()=>$('drop')?.classList.remove('over'));
 document.addEventListener('drop',e=>{e.preventDefault();$('drop')?.classList.remove('over');const f=e.dataTransfer.files[0];if(f)openFile(f)});
 async function openFile(f){
   if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){alertDoc('זה לא קובץ PDF. אם זה מסמך Word, שמור אותו קודם כ-PDF.');return}
+  if(S.dirty&&!confirm('יש שינויים שלא הורדו. לטעון קובץ אחר בכל זאת?'))return;
   S.name=f.name;await openBytes(await f.arrayBuffer());
 }
 async function openBytes(buf){
   try{
     S.bytes=buf;S.pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
     S.log=await readLog(buf);showLog();
-    S.mine=S.mine?{...S.mine,places:[]}:null;S.placing=false;
+    S.items=[];undoStack=[];S.sel=null;S.tool=null;S.dirty=false;say('');
     $('ttl').textContent=S.name.replace(/\.pdf$/i,'');$('fname').textContent=S.name+' · '+S.pdf.numPages+' עמודים';
     await drawPages();syncUI();
-  }catch(e){S.pdf=null;alertDoc('לא הצלחתי לפתוח את הקובץ. ייתכן שהוא פגום או מוגן בסיסמה.')}
+  }catch(e){S.pdf=null;syncUI();alertDoc('לא הצלחתי לפתוח את הקובץ. ייתכן שהוא פגום או מוגן בסיסמה.')}
 }
 /* signer history lives in the PDF's Info dictionary under /SignLog, as a JSON array of {name, at (ISO), pages} */
 const LOGKEY='SignLog';
@@ -206,68 +282,198 @@ async function drawPages(){
     const n=document.createElement('div');n.className='pnum';n.textContent='עמוד '+i+' מתוך '+S.pdf.numPages;
     wrap.append(c,layer,n);doc.append(wrap);
     layer.addEventListener('click',e=>{
-      if(!S.placing||!S.mine||e.target!==layer)return;
-      const r=layer.getBoundingClientRect(),w=$('size').value/100,hF=w*S.mine.ar*r.width/r.height;
-      const x=Math.min(Math.max((e.clientX-r.left)/r.width-w/2,0),1-w),y=Math.min(Math.max((e.clientY-r.top)/r.height-hF/2,0),1-hF);
-      S.mine.places.push({p:i,x,y,w});S.placing=false;render();syncUI();say('אפשר לגרור את החתימה או להוריד את הקובץ');
+      if(e.target!==layer)return;
+      if(!S.tool||S.tool==='hl'||S.tool==='wo'){if(S.sel){S.sel=null;render();syncUI()}return}
+      addAt(i,layer,e);
     });
-    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    layer.addEventListener('pointerdown',e=>{if(e.target===layer&&(S.tool==='hl'||S.tool==='wo'))drawRect(i,layer,e)});
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v,annotationMode:pdfjsLib.AnnotationMode.ENABLE}).promise;
   }
   render();
 }
 let lastW=0;new ResizeObserver(()=>{const w=$('doc').clientWidth;if(S.pdf&&Math.abs(w-lastW)>40){lastW=w;clearTimeout(drawPages.t);drawPages.t=setTimeout(drawPages,250)}}).observe($('doc'));
 
-function sigEl(pl){
-  const el=document.createElement('div');el.className='sig';
-  el.style.left=pl.x*100+'%';el.style.top=pl.y*100+'%';el.style.width=pl.w*100+'%';
-  const im=document.createElement('img');im.alt='חתימה';im.src=S.mine.img;
-  const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','הסרת החתימה מהמקום הזה');
-  x.onclick=e=>{e.stopPropagation();S.mine.places.splice(S.mine.places.indexOf(pl),1);render();syncUI()};
-  el.append(im,x);
+/* ---------- adding items ---------- */
+const lastOf=t=>[...S.items].reverse().find(i=>i.t===t);
+function addAt(p,layer,e){
+  const r=layer.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width,cy=(e.clientY-r.top)/r.height,ar=r.height/r.width,T=S.tool;
+  const it={id:++uid,p,t:T};
+  if(T==='sig'){
+    const w=lastOf('sig')?.w||DEF.sig,hF=w*S.sig.ar/ar;Object.assign(it,{w,x:clamp(cx-w/2,0,1-w),y:clamp(cy-hF/2,0,1-hF)});
+  }else if(T==='check'||T==='x'){
+    const w=(lastOf('check')||lastOf('x'))?.w||DEF.mark,hF=w/ar;Object.assign(it,{w,c:S.color,x:clamp(cx-w/2,0,1-w),y:clamp(cy-hF/2,0,1-hF)});
+  }else{
+    const text=T==='name'?$('nm').value.trim():T==='date'?today():'',fs=lastOf('text')?.fs||DEF.fs,rtl=isRtl(text);
+    Object.assign(it,{t:'text',text,fs,c:S.color,a:T==='date'?'c':rtl===false?'l':'r',x:clamp(cx,0,1),y:clamp(cy-fs*1.25/2/ar,0,1)});
+  }
+  snap();S.items.push(it);S.sel=it.id;if(!STICKY.has(T))S.tool=null;render();syncUI();
+  if(it.t==='text'&&!it.text){const tx=document.querySelector('.it[data-id="'+it.id+'"] .tx');if(tx)editText(tx)}
+}
+function drawRect(p,layer,e){
+  e.preventDefault();document.activeElement?.blur?.();
+  const r=layer.getBoundingClientRect(),sx=clamp((e.clientX-r.left)/r.width,0,1),sy=clamp((e.clientY-r.top)/r.height,0,1);
+  const it={id:++uid,p,t:S.tool,x:sx,y:sy,w:0,h:0};snap();S.items.push(it);S.sel=it.id;
+  const el=itemEl(it);layer.append(el);layer.setPointerCapture(e.pointerId);
+  const mv=ev=>{const cx=clamp((ev.clientX-r.left)/r.width,0,1),cy=clamp((ev.clientY-r.top)/r.height,0,1);
+    it.x=Math.min(sx,cx);it.y=Math.min(sy,cy);it.w=Math.abs(cx-sx);it.h=Math.abs(cy-sy);place(el,it)};
+  const up=()=>{layer.removeEventListener('pointermove',mv);layer.removeEventListener('pointerup',up);layer.removeEventListener('pointercancel',up);
+    if(it.w<.01&&it.h<.006){const ar=r.height/r.width;it.w=.2;it.h=DEF.fs*1.4/ar;it.x=clamp(sx-it.w/2,0,1-it.w);it.y=clamp(sy-it.h/2,0,1-it.h)}
+    render();syncUI()};
+  layer.addEventListener('pointermove',mv);layer.addEventListener('pointerup',up);layer.addEventListener('pointercancel',up);
+}
+
+/* ---------- item elements on the page ---------- */
+function place(el,it){
+  el.style.left=it.x*100+'%';el.style.top=it.y*100+'%';
+  if(it.t==='text'){el.style.fontSize=it.fs*100+'cqw';el.style.transform=it.a==='r'?'translateX(-100%)':it.a==='c'?'translateX(-50%)':''}
+  else{el.style.width=it.w*100+'%';if(it.t==='hl'||it.t==='wo')el.style.height=it.h*100+'%'}
+}
+function select(it){
+  S.sel=it?it.id:null;
+  document.querySelectorAll('.it').forEach(e=>e.classList.toggle('sel',+e.dataset.id===S.sel));
+  syncUI();
+}
+function editText(tx){
+  tx.focus();const rg=document.createRange();rg.selectNodeContents(tx);rg.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(rg);
+}
+function itemEl(it){
+  const el=document.createElement('div');el.className='it k-'+it.t+(S.sel===it.id?' sel':'');el.dataset.id=it.id;
+  let tx=null;
+  if(it.t==='sig'){const im=document.createElement('img');im.alt='חתימה';im.src=S.sig?.img||'';el.append(im)}
+  else if(it.t==='check'||it.t==='x'){
+    el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+MARK[it.t].map(s=>'M'+s.join(' ').replace(/^(\S+ \S+) /,'$1L')).join('')+'"/></svg>';
+    el.style.color=it.c;
+  }else if(it.t==='text'){
+    tx=document.createElement('div');tx.className='tx';tx.dir='auto';tx.textContent=it.text;tx.style.color=it.c;
+    try{tx.contentEditable='plaintext-only'}catch(e){tx.contentEditable='true'}
+    if(tx.contentEditable!=='plaintext-only')tx.contentEditable='true';
+    tx.spellcheck=false;tx.setAttribute('aria-label','טקסט');
+    let pre='',t0='';
+    tx.addEventListener('focus',()=>{pre=JSON.stringify(S.items);t0=it.text;select(it)});
+    tx.addEventListener('input',()=>{it.text=tx.innerText.replace(/\n$/,'');S.dirty=true});
+    tx.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+    tx.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();tx.blur()}});
+    tx.addEventListener('blur',()=>{
+      it.text=tx.innerText.replace(/\n$/,'');
+      if(!it.text.trim()){if(t0==='')undoStack.pop();else undoStack.push(pre);S.items=S.items.filter(x=>x!==it);if(S.sel===it.id)S.sel=null;render();syncUI()}
+      else if(t0!==''&&it.text!==t0)undoStack.push(pre);
+    });
+    el.append(tx);
+    const g=document.createElement('span');g.className='grip';g.textContent='✥';g.title='גרירה';el.append(g);
+  }
+  const x=document.createElement('button');x.className='del';x.textContent='×';x.setAttribute('aria-label','מחיקה');
+  x.onclick=e=>{e.stopPropagation();removeItem(it)};
+  const rz=document.createElement('span');rz.className='rz';rz.title='שינוי גודל';
+  el.append(x,rz);place(el,it);
   el.addEventListener('pointerdown',e=>{
-    if(e.target===x)return;e.preventDefault();el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';
-    const r=el.parentElement.getBoundingClientRect(),ox=e.clientX-r.left-pl.x*r.width,oy=e.clientY-r.top-pl.y*r.height,hF=el.offsetHeight/r.height;
-    const mv=ev=>{pl.x=Math.min(Math.max((ev.clientX-r.left-ox)/r.width,0),1-pl.w);pl.y=Math.min(Math.max((ev.clientY-r.top-oy)/r.height,0),1-hF);el.style.left=pl.x*100+'%';el.style.top=pl.y*100+'%'};
-    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.style.cursor=''};
-    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);
+    if(e.button>0||e.target===x)return;
+    e.stopPropagation();
+    if(e.target===rz){startResize(e,it,el);return}
+    if(tx&&document.activeElement===tx&&tx.contains(e.target))return; /* editing: let the caret move */
+    e.preventDefault();
+    startMove(e,it,el,()=>{select(it);if(tx)editText(tx)});
   });
+  el.addEventListener('click',e=>e.stopPropagation());
   return el;
 }
+function startMove(e,it,el,onClick){
+  const r=el.parentElement.getBoundingClientRect(),x0=it.x,y0=it.y,sx=e.clientX,sy=e.clientY;let moved=false;
+  const wF=el.offsetWidth/r.width,hF=el.offsetHeight/r.height,off=it.a==='r'?wF:it.a==='c'?wF/2:0;
+  el.setPointerCapture(e.pointerId);
+  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(!moved){if(Math.hypot(dx,dy)<4)return;moved=true;snap();document.activeElement?.blur?.();select(it)}
+    it.x=clamp(x0+dx/r.width,off,1-wF+off);it.y=clamp(y0+dy/r.height,0,1-hF);place(el,it)};
+  const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);if(!moved)onClick()};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+function startResize(e,it,el){
+  e.preventDefault();snap();select(it);
+  const r=el.parentElement.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,w0=it.w,h0=it.h,fs0=it.fs,eh=el.offsetHeight;
+  el.setPointerCapture(e.pointerId);
+  const mv=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(it.t==='text')it.fs=clamp(fs0*(eh+dy)/eh,.006,.1);
+    else if(it.t==='hl'||it.t==='wo'){it.w=clamp(w0+dx/r.width,.005,1-it.x);it.h=clamp(h0+dy/r.height,.003,1-it.y)}
+    else it.w=clamp(w0+dx/r.width,.008,Math.min(.9,1-it.x));
+    place(el,it)};
+  const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+}
+const ORDER={wo:0,hl:1};
+const sorted=()=>[...S.items].sort((a,b)=>(ORDER[a.t]??2)-(ORDER[b.t]??2));
 function render(){
   document.querySelectorAll('.page').forEach(pg=>{
     const p=+pg.dataset.p,layer=pg.querySelector('.layer');layer.textContent='';
-    if(S.mine)for(const pl of S.mine.places)if(pl.p===p)layer.append(sigEl(pl));
+    for(const it of sorted())if(it.p===p)layer.append(itemEl(it));
   });
 }
 function syncUI(){
-  const has=!!S.pdf,placed=!!(S.mine&&S.mine.places.length);
-  $('signCard').hidden=!has;$('dlCard').hidden=!has;
-  $('placeHint').hidden=!S.placing;$('sizeBox').hidden=!placed;
-  $('use').textContent=S.mine?'עדכון החתימה':'אישור החתימה';
+  const has=!!S.pdf,n=S.items.length;
+  $('signCard').hidden=$('toolCard').hidden=$('dlCard').hidden=!has;
+  document.querySelectorAll('.tools button').forEach(b=>b.setAttribute('aria-pressed',S.tool===b.dataset.t));
+  document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',S.color===b.dataset.c));
+  $('hint').hidden=!S.tool;$('hint').textContent=HINT[S.tool]||'';
+  $('selBox').hidden=!selItem();
+  $('undo').disabled=!undoStack.length;
+  $('use').textContent=S.sig?'עדכון החתימה':'אישור החתימה';
   $('pick').textContent=has?'טעינת קובץ אחר':'טעינת קובץ PDF';
-  if(placed)$('size').value=Math.round(S.mine.places[0].w*100);
-  $('dl').disabled=!placed;
-  $('doc').classList.toggle('placing',S.placing);
+  $('dl').disabled=!n;
+  $('doc').dataset.tool=S.tool||'';
 }
 
 /* ---------- download ---------- */
+/* text goes in as a high-resolution image so Hebrew and mixed text look exactly as on screen */
+function textPng(it,W){
+  const k=4,fs=it.fs*W*k,lh=fs*1.25,lines=it.text.split('\n'),rtl=isRtl(it.text)===true;
+  const c=document.createElement('canvas'),g=c.getContext('2d'),font='400 '+fs+'px Heebo,Arial,sans-serif';
+  g.font=font;const mw=Math.max(...lines.map(l=>g.measureText(l).width),1);
+  c.width=Math.ceil(mw)+2;c.height=Math.ceil(lh*lines.length);
+  g.font=font;g.fillStyle=it.c;g.textBaseline='middle';g.direction=rtl?'rtl':'ltr';g.textAlign=rtl?'right':'left';
+  lines.forEach((l,i)=>g.fillText(l,rtl?c.width-1:1,(i+.5)*lh));
+  return{png:c.toDataURL('image/png'),w:c.width/k,h:c.height/k};
+}
+const hex=h=>PDFLib.rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255);
 $('dl').onclick=async()=>{
-  if(!S.bytes||!S.mine)return;$('dl').disabled=true;
+  if(!S.bytes||!S.items.length)return;
+  document.activeElement?.blur?.();
+  $('dl').disabled=true;say('מכין את הקובץ...');
   try{
-    const pdf=await PDFLib.PDFDocument.load(S.bytes.slice(0)),pages=pdf.getPages();
-    const im=await pdf.embedPng(S.mine.img),ar=im.height/im.width;
-    for(const pl of S.mine.places){const pg=pages[pl.p-1];if(!pg)continue;const cb=pg.getCropBox();
-      const w=pl.w*cb.width,h=w*ar;pg.drawImage(im,{x:cb.x+pl.x*cb.width,y:cb.y+cb.height-pl.y*cb.height-h,width:w,height:h})}
-    const who=$('nm').value.trim();
-    const log=[...(S.log||[]),{name:who||'ללא שם',at:new Date().toISOString(),pages:[...new Set(S.mine.places.map(p=>p.p))].sort((a,b)=>a-b)}];
-    const info=pdf.getInfoDict();info.set(PDFLib.PDFName.of(LOGKEY),PDFLib.PDFHexString.fromText(JSON.stringify(log)));
-    pdf.setSubject('Signed by: '+log.map(x=>x.name).join(', '));
+    try{await document.fonts.load('400 20px Heebo')}catch(e){}
+    const {rgb,degrees,BlendMode,LineCapStyle}=PDFLib;
+    let pdf=await PDFLib.PDFDocument.load(S.bytes.slice(0));
+    /* fillable forms: bake the fields into the page so what we add is drawn on top of them */
+    try{const f=pdf.getForm();if(f.getFields().length)f.flatten({updateFieldAppearances:false})}catch(e){pdf=await PDFLib.PDFDocument.load(S.bytes.slice(0))}
+    const pages=pdf.getPages(),vps={};
+    const sigIm=S.sig&&S.items.some(i=>i.t==='sig')?await pdf.embedPng(S.sig.img):null;
+    for(const it of sorted()){
+      const pg=pages[it.p-1];if(!pg)continue;
+      const v=vps[it.p]||(vps[it.p]=(await S.pdf.getPage(it.p)).getViewport({scale:1}));
+      const W=v.width,H=v.height,P=(x,y)=>v.convertToPdfPoint(x,y),X=it.x*W,Y=it.y*H;
+      if(it.t==='wo'||it.t==='hl'){
+        const a=P(X,Y),b=P(X+it.w*W,Y+it.h*H),o={x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),width:Math.abs(b[0]-a[0]),height:Math.abs(b[1]-a[1])};
+        pg.drawRectangle(it.t==='wo'?{...o,color:rgb(1,1,1)}:{...o,color:rgb(1,.88,0),opacity:.45,blendMode:BlendMode.Multiply});
+      }else if(it.t==='check'||it.t==='x'){
+        const s=it.w*W/24;
+        for(const[x1,y1,x2,y2]of MARK[it.t]){const a=P(X+x1*s,Y+y1*s),b=P(X+x2*s,Y+y2*s);
+          pg.drawLine({start:{x:a[0],y:a[1]},end:{x:b[0],y:b[1]},thickness:2.6*s,color:hex(it.c),lineCap:LineCapStyle.Round})}
+      }else{
+        let im,wd,hd,left=X;
+        if(it.t==='sig'){if(!sigIm)continue;im=sigIm;wd=it.w*W;hd=wd*S.sig.ar}
+        else{if(!it.text.trim())continue;const r=textPng(it,W);im=await pdf.embedPng(r.png);wd=r.w;hd=r.h;left=X-(it.a==='r'?wd:it.a==='c'?wd/2:0)}
+        const o=P(left,Y+hd);pg.drawImage(im,{x:o[0],y:o[1],width:wd,height:hd,rotate:degrees(v.rotation)});
+      }
+    }
+    const who=$('nm').value.trim(),signed=!!sigIm;
+    if(signed){
+      const log=[...(S.log||[]),{name:who||'ללא שם',at:new Date().toISOString(),pages:[...new Set(S.items.filter(i=>i.t==='sig').map(i=>i.p))].sort((a,b)=>a-b)}];
+      pdf.getInfoDict().set(PDFLib.PDFName.of(LOGKEY),PDFLib.PDFHexString.fromText(JSON.stringify(log)));
+      pdf.setSubject('Signed by: '+log.map(x=>x.name).join(', '));
+    }
     const out=await pdf.save();
-    const base=S.name.replace(/\.pdf$/i,'').replace(/ signed$/i,'').replace(/ - [^-]+$/,'');
+    const base=S.name.replace(/\.pdf$/i,'').replace(/ (signed|filled)$/i,'').replace(/ - [^-]+$/,'');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
-    a.download=base+(who?' - '+who:'')+' signed.pdf';document.body.append(a);a.click();a.remove();
+    a.download=base+(who?' - '+who:'')+(signed?' signed':' filled')+'.pdf';document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    say('הקובץ החתום הורד');
+    S.dirty=false;say('הקובץ הורד');
   }catch(e){say('ההורדה נכשלה: '+(e?.message||''),1)}
   $('dl').disabled=false;
 };
