@@ -66,6 +66,53 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .drop b{display:block;font-size:22px;margin-bottom:6px}
 footer{color:var(--mute);font-size:13px;margin-top:28px}
 kbd{font:12px Arial,sans-serif;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+/* zoom */
+#doc{overflow-x:auto;padding-bottom:26px}
+.page{width:calc(var(--z,1)*100%)}
+.zoom{display:inline-flex;align-items:center;gap:4px}
+.zoom button{width:40px;padding:0;font-size:20px}
+#zlab{font-size:13px;color:var(--mute);min-width:40px;text-align:center}
+.sws{display:inline-flex;gap:8px;align-items:center;margin-inline-start:4px}
+.mob{display:none}
+#sheetClose{position:absolute;top:8px;left:8px;width:40px;min-height:40px;padding:0;font-size:24px;border:0}
+#signCard{position:relative}
+/* touch: bigger handles */
+@media(pointer:coarse){
+  .it .del{width:32px;height:32px;top:-20px;right:-20px;font-size:20px;line-height:32px}
+  .it .rz{width:24px;height:24px;right:-14px;bottom:-14px}
+  .it .grip{width:30px;height:30px;left:-36px;margin-top:-15px;font-size:18px;line-height:30px}
+}
+/* phones: tools become a bar fixed to the bottom, the signature opens as a sheet, messages show as a toast */
+@media(max-width:820px){
+  .mob{display:inline-flex;align-items:center;justify-content:center}
+  .dsk{display:none}
+  #toolCard{position:fixed;inset:auto 0 0 0;z-index:40;border-radius:14px 14px 0 0;border-width:1px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(0,0,0,.25);max-height:55vh;overflow-y:auto}
+  #toolCard h2,#selBox .note{display:none}
+  .tools{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none;padding-bottom:2px}
+  .tools::-webkit-scrollbar{display:none}
+  .tools button{flex:0 0 auto;flex-direction:column;gap:2px;min-height:54px;min-width:58px;padding:4px 8px;font-size:12px;justify-content:center}
+  .tools button i{font-size:19px;width:auto}
+  #toolCard .row{margin-top:6px;gap:6px}
+  .ctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ctl>*{flex:0 0 auto}
+  .ctl button:not(.sw){padding:0 12px}
+  .ctl .zoom button{padding:0;width:40px}
+  #sheetBtn{font-size:20px}
+  #toolCard .ctl{justify-content:space-between;gap:4px}
+  #zlab{min-width:34px;font-size:12px}
+  .sws .sw[aria-pressed=false]{display:none}
+  .sws{margin:0 4px}
+  .hint{margin-top:6px;padding:6px 10px;font-size:14px}
+  #selBox .row{flex-wrap:nowrap}
+  #selBox button{flex:1}
+  #signCard:not(.open){display:none}
+  #signCard.open{position:fixed;inset:auto 0 0 0;z-index:60;border-radius:14px 14px 0 0;border-width:1px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 30px rgba(0,0,0,.4);max-height:92vh;overflow-y:auto}
+  #backdrop:not([hidden]){position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45)}
+  #dlCard:not([hidden]){display:contents}
+  #dlCard>:not(#status){display:none}
+  #status:empty{display:none}
+  #status{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;box-shadow:0 4px 18px rgba(0,0,0,.3);width:max-content;max-width:90vw;font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -96,19 +143,26 @@ kbd{font:12px Arial,sans-serif;border:1px solid var(--line);border-radius:3px;pa
           <button data-t="hl" aria-pressed="false"><i>▬</i>הדגשה</button>
           <button data-t="wo" aria-pressed="false"><i>▢</i>כיסוי בלבן</button>
         </div>
-        <div class="row"><span class="small">צבע טקסט וסימון:</span>
-          <button class="sw" data-c="#111111" aria-label="שחור" style="background:#111" aria-pressed="true"></button>
-          <button class="sw" data-c="#14286e" aria-label="כחול" style="background:#14286e" aria-pressed="false"></button>
-        </div>
         <div class="hint" id="hint" hidden></div>
         <div id="selBox" hidden>
           <div class="row"><button id="allPages">העתקה לכל העמודים</button><button id="del">מחיקה</button></div>
           <p class="note">גוררים כדי להזיז, הריבוע בפינה משנה גודל.</p>
         </div>
-        <div class="row"><button id="undo" disabled>ביטול פעולה</button></div>
+        <div class="row ctl">
+          <button class="pri mob" id="dl2" disabled>הורדה</button>
+          <button class="mob" id="sheetBtn" aria-label="החתימה שלי" title="החתימה שלי">✍</button>
+          <button id="undo" disabled aria-label="ביטול פעולה" title="ביטול פעולה">↶<span class="dsk"> ביטול</span></button>
+          <span class="zoom"><button id="zout" aria-label="הקטנה" title="הקטנה">−</button><span id="zlab">100%</span><button id="zin" aria-label="הגדלה" title="הגדלה">+</button></span>
+          <span class="sws">
+            <button class="sw" data-c="#111111" aria-label="צבע שחור" title="צבע שחור" style="background:#111" aria-pressed="true"></button>
+            <button class="sw" data-c="#14286e" aria-label="צבע כחול" title="צבע כחול" style="background:#14286e" aria-pressed="false"></button>
+          </span>
+        </div>
       </section>
+      <div id="backdrop" hidden></div>
       <section class="card" id="signCard" hidden>
         <h2>החתימה שלי</h2>
+        <button class="mob" id="sheetClose" aria-label="סגירה">×</button>
         <label for="nm">שם מלא</label>
         <input type="text" id="nm" autocomplete="name">
         <label for="pad">צייר כאן</label>
@@ -137,13 +191,14 @@ kbd{font:12px Arial,sans-serif;border:1px solid var(--line);border-radius:3px;pa
 const $=id=>document.getElementById(id);
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 /* items: {id,p(page 1-based),t:'sig'|'text'|'check'|'x'|'hl'|'wo',x,y (fractions of the shown page),w,h,fs (font size as fraction of page width),text,a (text anchor l|r|c),c (color)} */
-const S={pdf:null,bytes:null,name:'document.pdf',log:[],sig:null,items:[],tool:null,sel:null,color:'#111111',dirty:false};
+const S={z:1,pdf:null,bytes:null,name:'document.pdf',log:[],sig:null,items:[],tool:null,sel:null,color:'#111111',dirty:false};
 const DEF={sig:.24,mark:.022,fs:.019},STICKY=new Set(['check','x','hl','wo']);
 const MARK={check:[[4,12.5,9.5,18],[9.5,18,20,6.5]],x:[[5,5,19,19],[19,5,5,19]]};
 let undoStack=[],uid=0;
 const clamp=(v,a,b)=>Math.min(Math.max(v,a),Math.max(a,b));
 const today=()=>{const d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()};
-const say=(t,err)=>{$('status').textContent=t;$('status').style.color=err?'var(--acc)':''};
+const isMob=()=>matchMedia('(max-width:820px)').matches;let sayT=0;
+const say=(t,err)=>{$('status').textContent=t;$('status').style.color=err?'var(--acc)':'';clearTimeout(sayT);if(t&&isMob())sayT=setTimeout(()=>{$('status').textContent=''},err?6000:3500)};
 const isRtl=t=>{const m=String(t).match(/[A-Za-zÀ-ɏ֐-ࣿ]/);return m?/[֐-ࣿ]/.test(m[0]):null};
 const selItem=()=>S.items.find(i=>i.id===S.sel);
 function snap(){undoStack.push(JSON.stringify(S.items));if(undoStack.length>200)undoStack.shift();S.dirty=true}
@@ -194,8 +249,12 @@ $('use').onclick=()=>{
   const r=buildImage();if(!r){say('צריך לצייר חתימה קודם',1);return}
   S.sig={img:r.img,ar:r.ar};
   if(S.items.some(i=>i.t==='sig')){render();say('החתימה עודכנה בכל המקומות')}else{S.tool='sig';say('')}
-  syncUI();
+  closeSheet();syncUI();
 };
+function openSheet(){if(!isMob()){$('signCard').scrollIntoView({behavior:'smooth',block:'center'});return}$('signCard').classList.add('open');$('backdrop').hidden=false}
+function closeSheet(){$('signCard').classList.remove('open');$('backdrop').hidden=true}
+$('sheetBtn').onclick=openSheet;$('sheetClose').onclick=closeSheet;$('backdrop').onclick=closeSheet;
+$('dl2').onclick=()=>$('dl').click();
 
 /* ---------- tools ---------- */
 const HINT={sig:'לחץ על המקום בדף שבו החתימה צריכה להופיע.',text:'לחץ על המקום בדף והקלד. Enter לשורה חדשה.',name:'לחץ על המקום בדף שבו השם צריך להופיע.',date:'לחץ על המקום בדף שבו התאריך צריך להופיע.',
@@ -204,13 +263,25 @@ const HINT={sig:'לחץ על המקום בדף שבו החתימה צריכה ל
 document.querySelectorAll('.tools button').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 function setTool(t){
   if(S.tool===t)t=null;
-  if(t==='sig'&&!S.sig){S.tool=null;syncUI();$('signCard').scrollIntoView({behavior:'smooth',block:'center'});say('קודם מציירים חתימה ולוחצים "אישור החתימה"',1);return}
-  if(t==='name'&&!$('nm').value.trim()){$('signCard').scrollIntoView({behavior:'smooth',block:'center'});$('nm').focus();say('קודם ממלאים שם מלא',1);return}
+  if(t==='sig'&&!S.sig){S.tool=null;syncUI();openSheet();say('קודם מציירים חתימה ולוחצים "אישור החתימה"',1);return}
+  if(t==='name'&&!$('nm').value.trim()){openSheet();$('nm').focus();say('קודם ממלאים שם מלא',1);return}
   say('');S.tool=t;syncUI();
-  if(t&&matchMedia('(max-width:820px)').matches)$('doc').scrollIntoView({behavior:'smooth'});
 }
+/* zoom: pages widen inside #doc (scrolls sideways); the view stays centered on the same spot */
+const ZOOMS=[1,1.25,1.5,2,2.5,3];
+function setZoom(z){
+  const doc=$('doc');if(!S.pdf||z===S.z)return;
+  const r=doc.getBoundingClientRect(),fy=(innerHeight/2-r.top)/r.height,fx=(doc.scrollLeft+doc.clientWidth/2)/doc.scrollWidth;
+  S.z=z;doc.style.setProperty('--z',z);$('zlab').textContent=Math.round(z*100)+'%';
+  const r2=doc.getBoundingClientRect();scrollTo(scrollX,scrollY+r2.top+fy*r2.height-innerHeight/2);doc.scrollLeft=fx*doc.scrollWidth-doc.clientWidth/2;
+  clearTimeout(drawPages.t);drawPages.t=setTimeout(drawPages,300);syncUI();
+}
+$('zin').onclick=()=>setZoom(ZOOMS.find(z=>z>S.z)??S.z);
+$('zout').onclick=()=>setZoom([...ZOOMS].reverse().find(z=>z<S.z)??S.z);
+new ResizeObserver(()=>{document.body.style.paddingBottom=isMob()&&!$('toolCard').hidden?$('toolCard').offsetHeight+12+'px':''}).observe($('toolCard'));
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{
-  S.color=b.dataset.c;const it=selItem();
+  /* phones show one dot: tapping it switches to the other color */
+  S.color=isMob()&&S.color===b.dataset.c?[...document.querySelectorAll('.sw')].find(o=>o!==b).dataset.c:b.dataset.c;const it=selItem();
   if(it&&it.c&&it.c!==S.color){snap();it.c=S.color;render()}
   syncUI();
 });
@@ -247,7 +318,7 @@ async function openBytes(buf){
   try{
     S.bytes=buf;S.pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
     S.log=await readLog(buf);showLog();
-    S.items=[];undoStack=[];S.sel=null;S.tool=null;S.dirty=false;say('');
+    S.items=[];undoStack=[];S.sel=null;S.tool=null;S.dirty=false;say('');S.z=1;$('doc').style.setProperty('--z',1);$('zlab').textContent='100%';
     $('ttl').textContent=S.name.replace(/\.pdf$/i,'');$('fname').textContent=S.name+' · '+S.pdf.numPages+' עמודים';
     await drawPages();syncUI();
   }catch(e){S.pdf=null;syncUI();alertDoc('לא הצלחתי לפתוח את הקובץ. ייתכן שהוא פגום או מוגן בסיסמה.')}
@@ -271,25 +342,26 @@ if(qp&&/^[\w\-. ]+\.pdf$/i.test(qp)){fetch(encodeURIComponent(qp)).then(r=>{if(!
 
 let gen=0;
 async function drawPages(){
-  if(!S.pdf)return;const my=++gen,doc=$('doc');doc.innerHTML='';
-  const W=doc.clientWidth||600,d=Math.min(devicePixelRatio||1,2);
+  if(!S.pdf)return;const my=++gen,doc=$('doc'),pagesEls=[],jobs=[];
+  const W=(doc.clientWidth||600)*S.z,d=Math.min(devicePixelRatio||1,2);
   for(let i=1;i<=S.pdf.numPages;i++){
     const pg=await S.pdf.getPage(i);if(my!==gen)return;
-    const v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:W/v0.width*d});
+    const v0=pg.getViewport({scale:1});let sc=W/v0.width*d;sc*=Math.min(1,Math.sqrt(16e6/(v0.width*v0.height*sc*sc)));
+    const v=pg.getViewport({scale:sc});
     const wrap=document.createElement('div');wrap.className='page';wrap.dataset.p=i;
     const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
     const layer=document.createElement('div');layer.className='layer';
     const n=document.createElement('div');n.className='pnum';n.textContent='עמוד '+i+' מתוך '+S.pdf.numPages;
-    wrap.append(c,layer,n);doc.append(wrap);
+    wrap.append(c,layer,n);pagesEls.push(wrap);jobs.push([pg,c,v]);
     layer.addEventListener('click',e=>{
       if(e.target!==layer)return;
       if(!S.tool||S.tool==='hl'||S.tool==='wo'){if(S.sel){S.sel=null;render();syncUI()}return}
       addAt(i,layer,e);
     });
     layer.addEventListener('pointerdown',e=>{if(e.target===layer&&(S.tool==='hl'||S.tool==='wo'))drawRect(i,layer,e)});
-    await pg.render({canvasContext:c.getContext('2d'),viewport:v,annotationMode:pdfjsLib.AnnotationMode.ENABLE}).promise;
   }
-  render();
+  doc.replaceChildren(...pagesEls);render();
+  for(const[pg,c,v]of jobs){if(my!==gen)return;await pg.render({canvasContext:c.getContext('2d'),viewport:v,annotationMode:pdfjsLib.AnnotationMode.ENABLE}).promise}
 }
 let lastW=0;new ResizeObserver(()=>{const w=$('doc').clientWidth;if(S.pdf&&Math.abs(w-lastW)>40){lastW=w;clearTimeout(drawPages.t);drawPages.t=setTimeout(drawPages,250)}}).observe($('doc'));
 
@@ -349,7 +421,7 @@ function itemEl(it){
     if(tx.contentEditable!=='plaintext-only')tx.contentEditable='true';
     tx.spellcheck=false;tx.setAttribute('aria-label','טקסט');
     let pre='',t0='';
-    tx.addEventListener('focus',()=>{pre=JSON.stringify(S.items);t0=it.text;select(it)});
+    tx.addEventListener('focus',()=>{pre=JSON.stringify(S.items);t0=it.text;select(it);if(isMob())setTimeout(()=>tx.scrollIntoView({block:'center',behavior:'smooth'}),350)});
     tx.addEventListener('input',()=>{it.text=tx.innerText.replace(/\n$/,'');S.dirty=true});
     tx.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
     tx.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();tx.blur()}});
@@ -416,7 +488,8 @@ function syncUI(){
   $('undo').disabled=!undoStack.length;
   $('use').textContent=S.sig?'עדכון החתימה':'אישור החתימה';
   $('pick').textContent=has?'טעינת קובץ אחר':'טעינת קובץ PDF';
-  $('dl').disabled=!n;
+  $('dl').disabled=$('dl2').disabled=!n;
+  $('zout').disabled=S.z<=ZOOMS[0];$('zin').disabled=S.z>=ZOOMS[ZOOMS.length-1];
   $('doc').dataset.tool=S.tool||'';
 }
 
