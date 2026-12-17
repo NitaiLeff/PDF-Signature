@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>חתימה על מסמך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#eeeae4);--mute:light-dark(#5d5852,#a59e95);--line:light-dark(#cfcac2,#3a3531);--acc:#c8371e;--acc2:light-dark(#fbe6e1,#3a1d16);--ok:light-dark(#1d6b3a,#6fd59a)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:800;margin:0 0 6px}
+.sub{color:var(--mute);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+aside{position:sticky;top:12px;display:grid;gap:16px}
+@media(max-width:820px){aside{position:static}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.card h2{font-size:17px;margin:0 0 10px;font-weight:800}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink)}
+#pad{width:100%;height:170px;background:#fff;border:1px dashed var(--mute);border-radius:4px;touch-action:none;display:block;cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:8px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.hint{background:var(--acc2);border-inline-start:4px solid var(--acc);padding:10px 12px;font-size:15px;margin-top:10px;border-radius:2px}
+#status{font-size:14px;min-height:1.4em;margin-top:8px;color:var(--ok)}
+.signers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.signers li{display:flex;justify-content:space-between;gap:8px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.signers span{color:var(--mute);font-size:13px;text-align:end}
+#doc{display:grid;gap:26px}
+.page{position:relative;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);direction:ltr}
+.page canvas{display:block;width:100%;height:auto}
+.layer{position:absolute;inset:0}
+.placing .layer{cursor:copy}
+.sig{position:absolute;user-select:none;outline:2px dashed var(--acc);cursor:grab;touch-action:none}
+.sig img{width:100%;display:block;pointer-events:none}
+.sig .x{position:absolute;top:-14px;right:-14px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;background:var(--acc);border:0;color:#fff;font-size:16px;line-height:28px}
+.pnum{position:absolute;bottom:-22px;left:0;font-size:12px;color:var(--mute)}
+.drop{background:var(--panel);border:2px dashed var(--line);border-radius:6px;padding:56px 24px;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--acc);background:var(--acc2)}
+.drop b{display:block;font-size:22px;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+footer{color:var(--mute);font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1 id="ttl">חתימה על מסמך</h1>
+  <p class="sub">טוענים PDF, מציירים חתימה, ממקמים אותה על הדף ומורידים את הקובץ החתום. הקובץ לא נשלח לשום מקום, הכל קורה בדפדפן שלך.</p>
+  <div class="grid">
+    <aside>
+      <section class="card">
+        <h2>המסמך</h2>
+        <input type="file" id="file" accept="application/pdf" hidden>
+        <button id="pick">טעינת קובץ PDF</button>
+        <p class="note" id="fname"></p>
+      </section>
+      <section class="card" id="logCard" hidden>
+        <h2 id="logH">חתמו קודם</h2>
+        <ul class="signers" id="log"></ul>
+      </section>
+      <section class="card" id="signCard" hidden>
+        <h2>החתימה שלי</h2>
+        <label for="nm">שם מלא</label>
+        <input type="text" id="nm" autocomplete="name">
+        <label for="pad">צייר כאן</label>
+        <canvas id="pad"></canvas>
+        <label class="check"><input type="checkbox" id="cap" checked> להוסיף שם ותאריך מתחת לחתימה</label>
+        <div class="row"><button id="clr">ניקוי</button><button class="pri" id="use">אישור החתימה</button></div>
+        <div class="hint" id="placeHint" hidden>לחץ על המקום בדף שבו החתימה צריכה להופיע. אפשר לגרור אותה אחר כך.</div>
+        <div id="sizeBox" hidden>
+          <label for="size">גודל החתימה</label>
+          <input type="range" id="size" min="10" max="50" value="24">
+          <div class="row"><button id="more">הוספת מופע נוסף</button></div>
+        </div>
+        <div id="status" aria-live="polite"></div>
+      </section>
+      <section class="card" id="dlCard" hidden>
+        <h2>סיום</h2>
+        <button class="pri" id="dl" disabled>הורדת PDF חתום</button>
+        <p class="note">את הקובץ שהורד שולחים חזרה. אם צריך כמה חותמים על אותו קובץ, החותם הבא טוען את הגרסה החתומה וממשיך ממנה.</p>
+      </section>
+    </aside>
+    <main id="doc">
+      <div class="drop" id="drop"><b>גרור לכאן קובץ PDF</b><span>או לחץ כדי לבחור קובץ</span></div>
+    </main>
+  </div>
+  <footer>זו חתימה ידנית שמוטמעת כתמונה בקובץ, לא חתימה דיגיטלית מאומתת.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const S={mine:null,placing:false,pdf:null,bytes:null,name:'document.pdf'};
+const today=()=>{const d=new Date();return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
+const say=(t,err)=>{$('status').textContent=t;$('status').style.color=err?'var(--acc)':''};
+try{const n=localStorage.getItem('sig-name');if(n)$('nm').value=n}catch(e){}
+$('nm').addEventListener('change',()=>{try{localStorage.setItem('sig-name',$('nm').value.trim())}catch(e){}});
+
+/* ---------- signature pad: smoothed ink, width follows speed or pen pressure ---------- */
+const pad=$('pad'),pc=pad.getContext('2d'),INK='#14286e',WMAX=3.2,WMIN=1.1;let strokes=[],cur=null,lastT=0,raf=0;
+function drawStrokes(g,list){
+  g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=INK;
+  const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  for(const s of list){const n=s.length;if(!n)continue;
+    if(n<3){g.beginPath();g.arc(s[0][0],s[0][1],(s[0][2]||WMAX)/2,0,7);g.fill();if(n<2)continue}
+    for(let i=0;i<n;i++){const a=i?mid(s[i-1],s[i]):s[0],b=i<n-1?mid(s[i],s[i+1]):s[i];
+      g.beginPath();g.lineWidth=s[i][2];g.moveTo(a[0],a[1]);g.quadraticCurveTo(s[i][0],s[i][1],b[0],b[1]);g.stroke()}}
+}
+function sizePad(){const r=pad.getBoundingClientRect(),d=devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;drawPad()}
+function drawPad(){const d=devicePixelRatio||1;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pad.width,pad.height);pc.setTransform(d,0,0,d,0,0);drawStrokes(pc,strokes)}
+const pt=e=>{const r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+function addPt(e){
+  const [x,y]=pt(e),l=cur[cur.length-1],k=.45;
+  const sx=l[0]+(x-l[0])*k,sy=l[1]+(y-l[1])*k,dist=Math.hypot(sx-l[0],sy-l[1]);
+  if(dist<1.2)return;
+  const dt=Math.max(e.timeStamp-lastT,1);lastT=e.timeStamp;
+  let w=e.pointerType==='pen'&&e.pressure>0?WMIN+e.pressure*(WMAX-WMIN):Math.min(WMAX,Math.max(WMIN,WMAX-dist/dt*1.1));
+  cur.push([sx,sy,l[2]*.7+w*.3]);
+}
+pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);lastT=e.timeStamp;const[x,y]=pt(e);cur=[[x,y,WMAX*.8]];strokes.push(cur);drawPad()});
+pad.addEventListener('pointermove',e=>{if(!cur)return;for(const ev of (e.getCoalescedEvents?.()||[e]))addPt(ev);if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawPad()})});
+['pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,e=>{if(cur){const[x,y]=pt(e),l=cur[cur.length-1];if(Math.hypot(x-l[0],y-l[1])>1)cur.push([x,y,l[2]]);drawPad()}cur=null}));
+$('clr').onclick=()=>{strokes=[];drawPad()};
+new ResizeObserver(sizePad).observe(pad);
+
+function buildImage(){
+  const pts=strokes.flat();if(pts.length<4)return null;
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const m=6,sc=3,w=(x1-x0+2*m),h=(y1-y0+2*m),name=$('nm').value.trim(),cap=$('cap').checked;
+  const capTxt=cap?[name,today()].filter(Boolean).join('  ·  '):'';const ch=capTxt?22:0;
+  const W=Math.max(w,capTxt?capTxt.length*8+20:0);
+  const c=document.createElement('canvas');c.width=W*sc;c.height=(h+ch)*sc;const g=c.getContext('2d');g.scale(sc,sc);
+  g.translate((W-w)/2-x0+m,-y0+m);drawStrokes(g,strokes);
+  g.setTransform(sc,0,0,sc,0,0);
+  if(capTxt){g.fillStyle='#333';g.font='600 13px Heebo,Arial,sans-serif';g.textAlign='center';g.direction='rtl';g.fillText(capTxt,W/2,h+15)}
+  return{img:c.toDataURL('image/png'),ar:(h+ch)/W};
+}
+$('use').onclick=()=>{
+  const r=buildImage();if(!r){say('צריך לצייר חתימה קודם',1);return}
+  const places=S.mine?.places||[];
+  S.mine={img:r.img,ar:r.ar,places};
+  if(places.length){render();say('החתימה עודכנה בכל המקומות')}else{S.placing=true;say('')}
+  syncUI();
+};
+$('more').onclick=()=>{S.placing=true;syncUI()};
+$('size').oninput=()=>{if(!S.mine)return;const w=$('size').value/100;S.mine.places.forEach(p=>p.w=w);render()};
+
+/* ---------- loading the PDF ---------- */
+$('pick').onclick=()=>$('file').click();
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)openFile(f)};
+document.addEventListener('dragover',e=>{e.preventDefault();$('drop')?.classList.add('over')});
+document.addEventListener('dragleave',()=>$('drop')?.classList.remove('over'));
+document.addEventListener('drop',e=>{e.preventDefault();$('drop')?.classList.remove('over');const f=e.dataTransfer.files[0];if(f)openFile(f)});
+async function openFile(f){
+  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){alertDoc('זה לא קובץ PDF. אם זה מסמך Word, שמור אותו קודם כ-PDF.');return}
+  S.name=f.name;await openBytes(await f.arrayBuffer());
+}
+async function openBytes(buf){
+  try{
+    S.bytes=buf;S.pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
+    S.log=await readLog(buf);showLog();
+    S.mine=S.mine?{...S.mine,places:[]}:null;S.placing=false;
+    $('ttl').textContent=S.name.replace(/\.pdf$/i,'');$('fname').textContent=S.name+' · '+S.pdf.numPages+' עמודים';
+    await drawPages();syncUI();
+  }catch(e){S.pdf=null;alertDoc('לא הצלחתי לפתוח את הקובץ. ייתכן שהוא פגום או מוגן בסיסמה.')}
+}
+/* signer history lives in the PDF's Info dictionary under /SignLog, as a JSON array of {name, at (ISO), pages} */
+const LOGKEY='SignLog';
+async function readLog(buf){
+  try{const d=await PDFLib.PDFDocument.load(buf.slice(0),{updateMetadata:false});const v=d.getInfoDict().lookup(PDFLib.PDFName.of(LOGKEY));
+    const a=v?JSON.parse(v.decodeText()):[];return Array.isArray(a)?a.filter(x=>x&&typeof x.name==='string'):[]}catch(e){return[]}
+}
+function showLog(){
+  const ul=$('log');ul.textContent='';const L=S.log||[];$('logCard').hidden=!L.length;$('logH').textContent='חתמו קודם ('+L.length+')';
+  for(const x of L){const li=document.createElement('li'),a=document.createElement('b'),b=document.createElement('span');
+    a.textContent=x.name||'ללא שם';const t=new Date(x.at);b.textContent=isNaN(t)?'':t.toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'});
+    li.append(a,b);ul.append(li)}
+}
+function alertDoc(t){$('doc').innerHTML='<div class="drop" id="drop"><b></b><span>לחץ כדי לבחור קובץ אחר</span></div>';$('drop').querySelector('b').textContent=t;$('drop').onclick=()=>$('file').click()}
+/* optional: ?pdf=file.pdf loads a PDF stored next to this page */
+const qp=new URLSearchParams(location.search).get('pdf');
+if(qp&&/^[\w\-. ]+\.pdf$/i.test(qp)){fetch(encodeURIComponent(qp)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{S.name=qp;openBytes(b)}).catch(()=>alertDoc('לא מצאתי את הקובץ '+qp))}
+
+let gen=0;
+async function drawPages(){
+  if(!S.pdf)return;const my=++gen,doc=$('doc');doc.innerHTML='';
+  const W=doc.clientWidth||600,d=Math.min(devicePixelRatio||1,2);
+  for(let i=1;i<=S.pdf.numPages;i++){
+    const pg=await S.pdf.getPage(i);if(my!==gen)return;
+    const v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:W/v0.width*d});
+    const wrap=document.createElement('div');wrap.className='page';wrap.dataset.p=i;
+    const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+    const layer=document.createElement('div');layer.className='layer';
+    const n=document.createElement('div');n.className='pnum';n.textContent='עמוד '+i+' מתוך '+S.pdf.numPages;
+    wrap.append(c,layer,n);doc.append(wrap);
+    layer.addEventListener('click',e=>{
+      if(!S.placing||!S.mine||e.target!==layer)return;
+      const r=layer.getBoundingClientRect(),w=$('size').value/100,hF=w*S.mine.ar*r.width/r.height;
+      const x=Math.min(Math.max((e.clientX-r.left)/r.width-w/2,0),1-w),y=Math.min(Math.max((e.clientY-r.top)/r.height-hF/2,0),1-hF);
+      S.mine.places.push({p:i,x,y,w});S.placing=false;render();syncUI();say('אפשר לגרור את החתימה או להוריד את הקובץ');
+    });
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+  }
+  render();
+}
+let lastW=0;new ResizeObserver(()=>{const w=$('doc').clientWidth;if(S.pdf&&Math.abs(w-lastW)>40){lastW=w;clearTimeout(drawPages.t);drawPages.t=setTimeout(drawPages,250)}}).observe($('doc'));
+
+function sigEl(pl){
+  const el=document.createElement('div');el.className='sig';
+  el.style.left=pl.x*100+'%';el.style.top=pl.y*100+'%';el.style.width=pl.w*100+'%';
+  const im=document.createElement('img');im.alt='חתימה';im.src=S.mine.img;
+  const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','הסרת החתימה מהמקום הזה');
+  x.onclick=e=>{e.stopPropagation();S.mine.places.splice(S.mine.places.indexOf(pl),1);render();syncUI()};
+  el.append(im,x);
+  el.addEventListener('pointerdown',e=>{
+    if(e.target===x)return;e.preventDefault();el.setPointerCapture(e.pointerId);el.style.cursor='grabbing';
+    const r=el.parentElement.getBoundingClientRect(),ox=e.clientX-r.left-pl.x*r.width,oy=e.clientY-r.top-pl.y*r.height,hF=el.offsetHeight/r.height;
+    const mv=ev=>{pl.x=Math.min(Math.max((ev.clientX-r.left-ox)/r.width,0),1-pl.w);pl.y=Math.min(Math.max((ev.clientY-r.top-oy)/r.height,0),1-hF);el.style.left=pl.x*100+'%';el.style.top=pl.y*100+'%'};
+    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.style.cursor=''};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);
+  });
+  return el;
+}
+function render(){
+  document.querySelectorAll('.page').forEach(pg=>{
+    const p=+pg.dataset.p,layer=pg.querySelector('.layer');layer.textContent='';
+    if(S.mine)for(const pl of S.mine.places)if(pl.p===p)layer.append(sigEl(pl));
+  });
+}
+function syncUI(){
+  const has=!!S.pdf,placed=!!(S.mine&&S.mine.places.length);
+  $('signCard').hidden=!has;$('dlCard').hidden=!has;
+  $('placeHint').hidden=!S.placing;$('sizeBox').hidden=!placed;
+  $('use').textContent=S.mine?'עדכון החתימה':'אישור החתימה';
+  $('pick').textContent=has?'טעינת קובץ אחר':'טעינת קובץ PDF';
+  if(placed)$('size').value=Math.round(S.mine.places[0].w*100);
+  $('dl').disabled=!placed;
+  $('doc').classList.toggle('placing',S.placing);
+}
+
+/* ---------- download ---------- */
+$('dl').onclick=async()=>{
+  if(!S.bytes||!S.mine)return;$('dl').disabled=true;
+  try{
+    const pdf=await PDFLib.PDFDocument.load(S.bytes.slice(0)),pages=pdf.getPages();
+    const im=await pdf.embedPng(S.mine.img),ar=im.height/im.width;
+    for(const pl of S.mine.places){const pg=pages[pl.p-1];if(!pg)continue;const cb=pg.getCropBox();
+      const w=pl.w*cb.width,h=w*ar;pg.drawImage(im,{x:cb.x+pl.x*cb.width,y:cb.y+cb.height-pl.y*cb.height-h,width:w,height:h})}
+    const who=$('nm').value.trim();
+    const log=[...(S.log||[]),{name:who||'ללא שם',at:new Date().toISOString(),pages:[...new Set(S.mine.places.map(p=>p.p))].sort((a,b)=>a-b)}];
+    const info=pdf.getInfoDict();info.set(PDFLib.PDFName.of(LOGKEY),PDFLib.PDFHexString.fromText(JSON.stringify(log)));
+    pdf.setSubject('Signed by: '+log.map(x=>x.name).join(', '));
+    const out=await pdf.save();
+    const base=S.name.replace(/\.pdf$/i,'').replace(/ signed$/i,'').replace(/ - [^-]+$/,'');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
+    a.download=base+(who?' - '+who:'')+' signed.pdf';document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    say('הקובץ החתום הורד');
+  }catch(e){say('ההורדה נכשלה: '+(e?.message||''),1)}
+  $('dl').disabled=false;
+};
+}
+</script>
+</body>
+</html>
